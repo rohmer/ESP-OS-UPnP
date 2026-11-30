@@ -1,0 +1,13 @@
+menu "UPnP example"
+config UPNP_EXAMPLE_UUID
+    string "Persistent unique device UUID (without uuid: prefix)"
+    default "00112233-4455-4677-8899-aabbccddeeff"
+config UPNP_EXAMPLE_HTTP_PORT
+    int "Description HTTP port"
+    range 1 65535
+    default 8080
+config UPNP_EXAMPLE_RUN_SECONDS
+    int "Run duration in seconds"
+    range 5 86400
+    default 60
+endmenu

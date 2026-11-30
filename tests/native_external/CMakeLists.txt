@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.22)
+project(upnp_tests LANGUAGES CXX)
+enable_testing()
+add_subdirectory("../../components/upnp" "upnp")
+add_executable(upnp_tests Main.cpp)
+target_link_libraries(upnp_tests PRIVATE upnp::upnp)
+if(MSVC)
+    target_compile_options(upnp_tests PRIVATE /W4 /permissive- /utf-8)
+    target_compile_options(upnp PRIVATE /W4 /permissive- /utf-8)
+else()
+    target_compile_options(upnp_tests PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(upnp PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+foreach(group codec device discovery socket)
+    add_test(NAME upnp_${group} COMMAND upnp_tests ${group})
+endforeach()
+add_subdirectory("../../components/grasp" "grasp")
+# Compile the actual adapter against a small SDK-contract fixture to exercise
+# HTTP callback ownership and rollback, including rare httpd_stop failure.
+# The separate native ESP-IDF example/build checks the real SDK types and link.
+add_executable(upnp_http_lifetime HttpLifetime.cpp
+    ../../components/upnp/src/DescriptionServer.cpp)
+target_compile_definitions(upnp_http_lifetime PRIVATE ESP_PLATFORM=1)
+target_include_directories(upnp_http_lifetime PRIVATE fake_idf)
+target_link_libraries(upnp_http_lifetime PRIVATE upnp::upnp grasp::grasp)
+add_test(NAME upnp_http_lifetime COMMAND upnp_http_lifetime)

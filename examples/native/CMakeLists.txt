@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22)
+project(upnp_example LANGUAGES CXX)
+add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../../components/upnp" upnp)
+add_executable(upnp_example main.cpp)
+target_link_libraries(upnp_example PRIVATE upnp::upnp)
